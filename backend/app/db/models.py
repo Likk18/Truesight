@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import uuid
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 from app.domain.enums import CaseStatus, DocumentStatus, SessionState
@@ -111,6 +111,9 @@ class TranscriptSentence(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     session_id: Mapped[str] = mapped_column(ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False)
     session: Mapped["SessionRecord"] = relationship(back_populates="sentences")
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    timestamp: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    evidence_status: Mapped[str] = mapped_column(String(50), nullable=False, default="PENDING")
     text: Mapped[str] = mapped_column(Text, nullable=False)
 
 
@@ -147,4 +150,7 @@ class ReportExport(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     report_id: Mapped[str] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"), nullable=False)
     report: Mapped["Report"] = relationship(back_populates="exports")
+    format: Mapped[str] = mapped_column(String(20), default="pdf", nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="COMPLETED", nullable=False)
     artifact_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    error_message: Mapped[str | None] = mapped_column(Text)

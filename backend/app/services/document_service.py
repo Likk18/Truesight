@@ -6,6 +6,7 @@ from app.domain.enums import DocumentStatus
 from app.errors import InvalidDocumentError
 from app.storage.artifacts import ArtifactStore
 from app.storage.uploads import sha256, validate_pdf, write_atomic
+from app.workers.evidence_worker import EvidenceWorker
 
 
 class DocumentService:
@@ -52,8 +53,9 @@ class DocumentService:
         return self.repository.list_documents(case_id)
 
     def index(self, case_id: str):
-        documents = self.repository.set_case_documents_status(case_id, DocumentStatus.INDEXING)
-        return documents
+        worker = EvidenceWorker(self.repository.db)
+        worker.index_case(case_id)
+        return self.repository.list_documents(case_id)
 
     def delete(self, document_id: str):
         document = self.repository.get_document(document_id)

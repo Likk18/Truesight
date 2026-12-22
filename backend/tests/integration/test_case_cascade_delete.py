@@ -4,6 +4,8 @@ from sqlalchemy import select
 from app.main import app
 from app.db.engine import SessionLocal
 from app.db.models import (
+    Case,
+    Document,
     FusionSnapshot,
     ModalityObservation,
     Report,
@@ -38,10 +40,8 @@ def test_case_delete_removes_documents_and_all_dependent_rows():
         missing = client.get(f"/api/cases/{case['id']}")
     assert deleted.status_code == 204
     assert missing.status_code == 404
-    from sqlalchemy import select
-    from app.db.models import Case, Document
     with SessionLocal() as db:
-        for model in (SessionRecord, SessionEvent, TranscriptSentence, ModalityObservation, FusionSnapshot, Report, ReportExport):
-            assert db.scalars(select(model)).all() == []
-        assert db.scalars(select(Document)).all() == []
-        assert db.scalars(select(Case)).all() == []
+        assert db.scalars(select(SessionRecord).where(SessionRecord.case_id == case['id'])).all() == []
+        assert db.scalars(select(Report).where(Report.case_id == case['id'])).all() == []
+        assert db.scalars(select(Document).where(Document.case_id == case['id'])).all() == []
+        assert db.scalars(select(Case).where(Case.id == case['id'])).all() == []

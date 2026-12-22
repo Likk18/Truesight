@@ -1,0 +1,26 @@
+{
+  "rag.py": {
+    "path": "legacy/evidence/rag.py",
+    "sha256": "b9cdb6a4c5c111f96196848afa6e6643ee778dfe83e27cda3638cb525a6b5f45"
+  },
+  "predict.py": {
+    "path": "legacy/evidence/predict.py",
+    "sha256": "613277c9ec105fbde0937d89f0726ab82a75d6808662db909b8f7ec6b750d6d7"
+  },
+  "explanation.py": {
+    "path": "legacy/evidence/explanation.py",
+    "sha256": "0411138823c389a95785bb27109d7028bd9f776d3fd17cfe455ee77971e86fee"
+  },
+  "pipeline.py": {
+    "path": "legacy/evidence/pipeline.py",
+    "sha256": "82eb269a8dab6275340945c226c7445140e05ce9aa5a15f93b292e1b97eef077"
+  },
+  "gemini_client.py": {
+    "path": "legacy/evidence/gemini_client.py",
+    "sha256": "9d1b058672d4a36b3942220b86eced09fae9264c7b56f5ec198a068829693478"
+  },
+  "groq_client.py": {
+    "path": "legacy/evidence/groq_client.py",
+    "sha256": "960a01fed05abb89fc8a9e7dbf287edcddb1bb4d25e790e02cdc926460edb217"
+  }
+}

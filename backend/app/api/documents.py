@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.db.engine import get_db
@@ -14,16 +14,24 @@ def service(db: Session = Depends(get_db)) -> DocumentService:
     return DocumentService(Repository(db), ArtifactStore(settings.data_dir))
 
 
+def _evaluate_index_status(docs) -> str:
+    if not docs:
+        return "UPLOADED"
+    if any(str(d.status) == "FAILED" for d in docs):
+        return "FAILED"
+    if all(str(d.status) == "INDEXED" for d in docs):
+        return "INDEXED"
+    if any(str(d.status) == "INDEXING" for d in docs):
+        return "INDEXING"
+    return "UPLOADED"
+
+
 @router.post("/api/cases/{case_id}/documents", response_model=list[DocumentRead], status_code=201)
 async def upload_documents(case_id: str, files: list[UploadFile] = File(...), svc: DocumentService = Depends(service)):
-    result = []
+    payloads = []
     for file in files:
-        try:
-            result.append(svc.upload(case_id, file.filename or "document.pdf", await file.read(), file.content_type or ""))
-        except ValueError as exc:
-            from fastapi import HTTPException
-            raise HTTPException(status_code=400, detail={"code": "INVALID_DOCUMENT", "message": str(exc), "details": {}}) from exc
-    return result
+        payloads.append((file.filename or "document.pdf", await file.read(), file.content_type or ""))
+    return svc.upload_many(case_id, payloads)
 
 
 @router.get("/api/cases/{case_id}/documents", response_model=list[DocumentRead])
@@ -33,14 +41,18 @@ def list_documents(case_id: str, svc: DocumentService = Depends(service)):
 
 @router.post("/api/cases/{case_id}/index", response_model=IndexRead)
 def index_documents(case_id: str, svc: DocumentService = Depends(service)):
-    docs = svc.index(case_id)
-    return {"case_id": case_id, "status": "INDEXING", "documents": docs}
+    try:
+        docs = svc.index(case_id)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    status = _evaluate_index_status(docs)
+    return {"case_id": case_id, "status": status, "documents": docs}
 
 
 @router.get("/api/cases/{case_id}/index", response_model=IndexRead)
 def index_status(case_id: str, svc: DocumentService = Depends(service)):
     docs = svc.list(case_id)
-    status = "INDEXED" if docs and all(str(d.status) == "INDEXED" for d in docs) else ("INDEXING" if any(str(d.status) == "INDEXING" for d in docs) else "UPLOADED")
+    status = _evaluate_index_status(docs)
     return {"case_id": case_id, "status": status, "documents": docs}
 
 

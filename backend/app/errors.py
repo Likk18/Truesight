@@ -26,3 +26,14 @@ class InvalidDocumentError(DomainError):
 class ArtifactCleanupError(DomainError):
     code = "ARTIFACT_CLEANUP_FAILED"
     status_code = 500
+
+
+class SessionCommandError(DomainError):
+    code = "SESSION_COMMAND_ERROR"
+    status_code = 400
+
+
+class ProviderUnavailableError(DomainError):
+    code = "PROVIDER_UNAVAILABLE"
+    status_code = 503
+

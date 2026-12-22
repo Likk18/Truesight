@@ -17,7 +17,22 @@ def service(db: Session = Depends(get_db)) -> CaseService:
 
 def as_read(case):
     docs = getattr(case, "documents", [])
-    return CaseRead.model_validate({"id": case.id, "subject_id": case.subject_id, "title": case.title, "status": case.status, "created_at": case.created_at, "updated_at": case.updated_at, "snapshot": case.snapshot, "document_summary": DocumentSummary(total=len(docs), indexed=sum(d.status == "INDEXED" for d in docs), indexing=sum(d.status == "INDEXING" for d in docs), failed=sum(d.status == "FAILED" for d in docs))})
+    snapshot = case.snapshot
+    return CaseRead.model_validate({
+        "id": case.id,
+        "subject_id": case.subject_id,
+        "title": case.title,
+        "status": case.status,
+        "created_at": case.created_at,
+        "updated_at": case.updated_at,
+        "snapshot": snapshot,
+        "document_summary": DocumentSummary(
+            total=len(docs),
+            indexed=sum(d.status == "INDEXED" for d in docs),
+            indexing=sum(d.status == "INDEXING" for d in docs),
+            failed=sum(d.status == "FAILED" for d in docs)
+        )
+    })
 
 
 @router.get("", response_model=list[CaseRead])

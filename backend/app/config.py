@@ -22,7 +22,11 @@ class Settings(BaseSettings):
     voice_window_seconds: int = 15
     pdf_max_size_bytes: int = Field(default=25 * 1024 * 1024, ge=1)
     gemini_api_key: str | None = None
+    gemini_text_model: str = "gemini-3.5-flash-lite"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    gemini_live_transcription_model: str = "gemini-3.5-transcribe-live"
     groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-20b"
     frontend_dist: Path = Path("../frontend/dist")
 
     @field_validator("face_camera_source", mode="before")

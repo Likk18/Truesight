@@ -1,6 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
-from app.domain.enums import CaseStatus, DocumentStatus
+from app.domain.enums import CaseStatus, DocumentStatus, SessionState
 
 
 class SubjectCreate(BaseModel):
@@ -56,7 +56,7 @@ class CaseRead(BaseModel):
     status: CaseStatus
     created_at: datetime
     updated_at: datetime
-    snapshot: SubjectSnapshotRead
+    snapshot: SubjectSnapshotRead | None = None
     document_summary: DocumentSummary = DocumentSummary()
 
 
@@ -81,3 +81,32 @@ class IndexRead(BaseModel):
     case_id: str
     status: str
     documents: list[DocumentRead]
+
+
+class SessionEventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    session_id: str
+    event_type: str
+    payload_json: str | None
+    created_at: datetime
+
+
+class SessionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    case_id: str
+    state: SessionState
+    payload_json: str | None
+    created_at: datetime
+    events: list[SessionEventRead] = []
+
+
+class ReportRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    case_id: str
+    payload_json: str | None
+    artifact_path: str | None
+    created_at: datetime
+
