@@ -1,6 +1,6 @@
 <div align="center">
 
-# 👁️ TRUSIGHT
+# TRUSIGHT
 ### Multimodal Forensic Intelligence & Truth Verification Workbench
 
 [![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
