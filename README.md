@@ -8,7 +8,6 @@
 [![React](https://img.shields.io/badge/React%20%2B%20TypeScript-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev)
 [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75C2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://aistudio.google.com)
-[![MediaPipe](https://img.shields.io/badge/MediaPipe-0075FF?style=for-the-badge&logo=google&logoColor=white)](https://developers.google.com/mediapipe)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-blue?style=for-the-badge)](https://github.com/Likk18/Truesight)
 
 <p align="center">
